@@ -81,7 +81,7 @@ export function SectionMenu({ section, onBack }: SectionMenuProps) {
       </section>
 
       <aside className="owl-tip">
-        <img src="/app-icon.png" alt="" aria-hidden="true" />
+        <img src={`${import.meta.env.BASE_URL}app-icon.png`} alt="" aria-hidden="true" />
         <p><strong>Ugle-tips:</strong> Du kan prøve så mange ganger du vil.</p>
       </aside>
 
