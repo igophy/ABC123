@@ -3,14 +3,14 @@
   "short_name": "ABC123",
   "description": "Lek og lær bokstaver og tall.",
   "lang": "nb-NO",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4fcff",
   "theme_color": "#13c6df",
   "icons": [
     {
-      "src": "/app-icon.png",
+      "src": "app-icon.png",
       "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
