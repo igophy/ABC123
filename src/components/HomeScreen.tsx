@@ -22,7 +22,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           <span className="spark spark--two" aria-hidden="true" />
           <img
             className="mascot-image"
-            src="/app-icon.png"
+            src={`${import.meta.env.BASE_URL}app-icon.png`}
             alt="Glad gul ugle som holder bokstaven A og tallet 3"
           />
         </div>
