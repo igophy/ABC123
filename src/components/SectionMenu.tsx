@@ -3,6 +3,11 @@ import { ArrowIcon } from './ArrowIcon'
 import { BackButton } from './BackButton'
 import { ComingSoonDialog } from './ComingSoonDialog'
 import type { ActivityMode, LearningSection } from '../types/navigation'
+import { completeLetterLevelOne, loadProgress, saveProgress } from '../lib/progress'
+import { loadSoundEnabled, saveSoundEnabled, stopSpeech } from '../lib/audio'
+import { LetterLevelOverview } from './LetterLevelOverview'
+import { LetterGame } from './LetterGame'
+import { CelebrationScreen } from './CelebrationScreen'
 
 interface SectionMenuProps {
   section: LearningSection
@@ -29,8 +34,34 @@ const activityNames: Record<ActivityMode, string> = {
 
 export function SectionMenu({ section, onBack }: SectionMenuProps) {
   const [selectedActivity, setSelectedActivity] = useState<ActivityMode | null>(null)
+  const [letterView, setLetterView] = useState<'menu' | 'levels' | 'game' | 'celebration'>('menu')
+  const [progress, setProgress] = useState(loadProgress)
+  const [soundEnabled, setSoundEnabled] = useState(loadSoundEnabled)
   const content = sectionContent[section]
   const closeDialog = useCallback(() => setSelectedActivity(null), [])
+
+  function chooseActivity(activity: ActivityMode) {
+    if (section === 'letters' && activity === 'levels') setLetterView('levels')
+    else setSelectedActivity(activity)
+  }
+
+  function toggleSound() {
+    const next = !soundEnabled
+    setSoundEnabled(next)
+    saveSoundEnabled(next)
+    if (!next) stopSpeech()
+  }
+
+  function finishRound() {
+    const next = completeLetterLevelOne(progress)
+    saveProgress(next)
+    setProgress(next)
+    setLetterView('celebration')
+  }
+
+  if (section === 'letters' && letterView === 'levels') return <LetterLevelOverview stars={progress.letters.stars} completed={progress.letters.completedLevels.includes(1)} onStart={() => setLetterView('game')} onBack={() => setLetterView('menu')} />
+  if (section === 'letters' && letterView === 'game') return <LetterGame soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={finishRound} onBack={() => { stopSpeech(); setLetterView('levels') }} />
+  if (section === 'letters' && letterView === 'celebration') return <CelebrationScreen stars={progress.letters.stars} onReplay={() => setLetterView('game')} onBack={() => setLetterView('levels')} />
 
   return (
     <main className={`screen section-screen section-screen--${section}`}>
@@ -54,7 +85,7 @@ export function SectionMenu({ section, onBack }: SectionMenuProps) {
         <button
           className="activity-card activity-card--levels"
           type="button"
-          onClick={() => setSelectedActivity('levels')}
+          onClick={() => chooseActivity('levels')}
         >
           <span className="level-symbol" aria-hidden="true">
             <i>1</i><i>2</i><i>3</i>
@@ -69,7 +100,7 @@ export function SectionMenu({ section, onBack }: SectionMenuProps) {
         <button
           className="activity-card activity-card--practice"
           type="button"
-          onClick={() => setSelectedActivity('practice')}
+          onClick={() => chooseActivity('practice')}
         >
           <span className="practice-symbol" aria-hidden="true"><i /></span>
           <span>

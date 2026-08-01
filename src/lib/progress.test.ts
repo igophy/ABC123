@@ -4,6 +4,7 @@ import {
   createDefaultProgress,
   loadProgress,
   saveProgress,
+  completeLetterLevelOne,
 } from './progress'
 
 function createMemoryStorage(initialValue: string | null = null) {
@@ -44,5 +45,23 @@ describe('progress storage', () => {
 
     expect(storage.read()).toContain('"stars":3')
     expect(loadProgress(storage).letters.stars).toBe(3)
+  })
+
+  it('adds one star per completed round without duplicating the level', () => {
+    const once = completeLetterLevelOne(createDefaultProgress())
+    const twice = completeLetterLevelOne(once)
+    expect(twice.letters.stars).toBe(2)
+    expect(twice.letters.completedLevels).toEqual([1])
+  })
+
+  it('merges older partial version one progress with current defaults', () => {
+    const storage = createMemoryStorage(JSON.stringify({
+      version: 1,
+      letters: { stars: 4 },
+    }))
+    const progress = loadProgress(storage)
+    expect(progress.letters.stars).toBe(4)
+    expect(progress.letters.completedLevels).toEqual([])
+    expect(progress.numbers.unlockedLevel).toBe(1)
   })
 })

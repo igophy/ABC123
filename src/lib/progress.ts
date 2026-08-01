@@ -51,12 +51,27 @@ export function loadProgress(storage: StorageLike = window.localStorage): Progre
       return createDefaultProgress()
     }
 
+    const defaults = createDefaultProgress()
     return {
-      ...createDefaultProgress(),
+      ...defaults,
       ...parsedProgress,
-    } as ProgressV1
+      letters: { ...defaults.letters, ...parsedProgress.letters },
+      numbers: { ...defaults.numbers, ...parsedProgress.numbers },
+      settings: { ...defaults.settings, ...parsedProgress.settings },
+    }
   } catch {
     return createDefaultProgress()
+  }
+}
+
+export function completeLetterLevelOne(progress: ProgressV1): ProgressV1 {
+  return {
+    ...progress,
+    letters: {
+      ...progress.letters,
+      completedLevels: Array.from(new Set([...progress.letters.completedLevels, 1])),
+      stars: progress.letters.stars + 1,
+    },
   }
 }
 

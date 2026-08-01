@@ -2,7 +2,7 @@
 
 ABC123 er en mobiltilpasset læringsapp for barn på 5–6 år. Appen skal lære bort bokstaver og telling gjennom korte, trygge aktiviteter uten tidspress.
 
-Denne første fasen inneholder appens grunnmur, forside og navigasjon til menyene for bokstaver og tall. Selve oppgavene kommer i senere utviklingsfaser.
+Appen har et første bokstavnivå med fem blandede oppgaver for A (ape), I (is) og O (orm). Tall og fri øving kommer i senere utviklingsfaser.
 
 ## Kjør lokalt
 
@@ -25,4 +25,4 @@ Produksjonsfilene opprettes i `dist/` og kan publiseres som statiske filer på C
 
 ## Lokal progresjon
 
-Progresjonsmodellen er klargjort i `src/lib/progress.ts` med lagringsnøkkelen `abc123-progress-v1`. Nivålogikk og belønninger er ikke aktivert ennå.
+Fullførte runder og stjerner lagres lokalt med nøkkelen `abc123-progress-v1`. Lydvalget lagres med `abc123-settings-v1`. Norsk tale bruker nettleserens innebygde `speechSynthesis`, og tilgjengelig stemme og uttalekvalitet avhenger derfor av enheten.
