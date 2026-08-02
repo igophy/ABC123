@@ -6,6 +6,7 @@ import {
   saveProgress,
   completeLetterLevelOne,
   completeNumberLevelOne,
+  completeLevel,
 } from './progress'
 
 function createMemoryStorage(initialValue: string | null = null) {
@@ -55,6 +56,27 @@ describe('progress storage', () => {
     expect(twice.letters.completedLevels).toEqual([1])
   })
 
+  it('unlocks the next level while adding one star per completed round', () => {
+    const firstRound = completeLevel(createDefaultProgress(), 'letters', 1, 8)
+    const replay = completeLevel(firstRound, 'letters', 1, 8)
+    const secondLevel = completeLevel(replay, 'letters', 2, 8)
+
+    expect(firstRound.letters.unlockedLevel).toBe(2)
+    expect(secondLevel.letters.unlockedLevel).toBe(3)
+    expect(secondLevel.letters.completedLevels).toEqual([1, 2])
+    expect(secondLevel.letters.stars).toBe(3)
+  })
+
+  it('does not unlock beyond the final level', () => {
+    const progress = createDefaultProgress()
+    progress.numbers.unlockedLevel = 2
+
+    const completed = completeLevel(progress, 'numbers', 2, 2)
+
+    expect(completed.numbers.unlockedLevel).toBe(2)
+    expect(completed.numbers.completedLevels).toEqual([2])
+  })
+
   it('stores number stars without changing letter progress', () => {
     const progress = createDefaultProgress()
     progress.letters.completedLevels = [1]
@@ -79,6 +101,20 @@ describe('progress storage', () => {
     expect(progress.numbers.unlockedLevel).toBe(1)
   })
 
+  it('unlocks the next level for progress saved by the older one-level app', () => {
+    const storage = createMemoryStorage(JSON.stringify({
+      version: 1,
+      letters: { unlockedLevel: 1, stars: 2, completedLevels: [1] },
+      numbers: { unlockedLevel: 1, stars: 1, completedLevels: [1] },
+    }))
+    const progress = loadProgress(storage)
+
+    expect(progress.letters.unlockedLevel).toBe(2)
+    expect(progress.numbers.unlockedLevel).toBe(2)
+    expect(progress.letters.stars).toBe(2)
+    expect(progress.numbers.stars).toBe(1)
+  })
+
   it('normalizes invalid section values without crashing', () => {
     const storage = createMemoryStorage(JSON.stringify({
       version: 1,
@@ -90,7 +126,7 @@ describe('progress storage', () => {
 
     expect(progress.letters.stars).toBe(0)
     expect(progress.letters.completedLevels).toEqual([])
-    expect(progress.numbers.unlockedLevel).toBe(1)
+    expect(progress.numbers.unlockedLevel).toBe(2)
     expect(progress.numbers.stars).toBe(0)
     expect(progress.numbers.completedLevels).toEqual([1])
     expect(progress.settings.soundEnabled).toBe(true)

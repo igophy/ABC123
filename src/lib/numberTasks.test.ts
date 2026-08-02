@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ALL_NUMBER_VALUES,
+  NUMBER_LEVELS,
   NUMBER_VALUES,
   createNumberRound,
   isCorrectNumberAnswer,
@@ -27,6 +29,24 @@ describe('number task generator', () => {
 
     expect(typeCounts['count-objects']).toBeGreaterThanOrEqual(2)
     expect(typeCounts['find-group']).toBeGreaterThanOrEqual(2)
+  })
+
+  it('creates a level two round using six through ten exactly once', () => {
+    const level = NUMBER_LEVELS[1]
+    const tasks = createNumberRound(2, sequenceRandom([0.1, 0.8, 0.3, 0.6, 0.4]))
+
+    expect(tasks.map((task) => task.value).sort((a, b) => a - b)).toEqual([...level.values])
+    expect(new Set(tasks.map((task) => task.type)).size).toBe(2)
+    for (const task of tasks) {
+      expect(task.options).toHaveLength(3)
+      expect(new Set(task.options).size).toBe(3)
+      expect(task.options).toContain(task.value)
+      expect(task.options.every((option) => level.values.includes(option))).toBe(true)
+    }
+  })
+
+  it('makes all values from one through ten available for free practice', () => {
+    expect(ALL_NUMBER_VALUES).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
   it('creates three unique valid options including the correct answer', () => {
