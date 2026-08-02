@@ -2,7 +2,7 @@
 
 ABC123 er en mobiltilpasset læringsapp for barn på 5–6 år. Appen skal lære bort bokstaver og telling gjennom korte, trygge aktiviteter uten tidspress.
 
-Appen har et første bokstavnivå med fem blandede oppgaver for A (ape), I (is) og O (orm). Tall og fri øving kommer i senere utviklingsfaser.
+Appen har et første bokstavnivå med fem blandede oppgaver for A (ape), I (is) og O (orm), og et første tallnivå for tallene 1–5. Tallnivået lar barnet både telle gjenstander og finne gruppen med riktig antall. Fri øving kommer i en senere utviklingsfase.
 
 ## Kjør lokalt
 

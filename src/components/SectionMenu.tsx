@@ -3,11 +3,18 @@ import { ArrowIcon } from './ArrowIcon'
 import { BackButton } from './BackButton'
 import { ComingSoonDialog } from './ComingSoonDialog'
 import type { ActivityMode, LearningSection } from '../types/navigation'
-import { completeLetterLevelOne, loadProgress, saveProgress } from '../lib/progress'
+import {
+  completeLetterLevelOne,
+  completeNumberLevelOne,
+  loadProgress,
+  saveProgress,
+} from '../lib/progress'
 import { loadSoundEnabled, saveSoundEnabled, stopSpeech } from '../lib/audio'
 import { LetterLevelOverview } from './LetterLevelOverview'
 import { LetterGame } from './LetterGame'
 import { CelebrationScreen } from './CelebrationScreen'
+import { NumberLevelOverview } from './NumberLevelOverview'
+import { NumberGame } from './NumberGame'
 
 interface SectionMenuProps {
   section: LearningSection
@@ -34,14 +41,14 @@ const activityNames: Record<ActivityMode, string> = {
 
 export function SectionMenu({ section, onBack }: SectionMenuProps) {
   const [selectedActivity, setSelectedActivity] = useState<ActivityMode | null>(null)
-  const [letterView, setLetterView] = useState<'menu' | 'levels' | 'game' | 'celebration'>('menu')
+  const [levelView, setLevelView] = useState<'menu' | 'levels' | 'game' | 'celebration'>('menu')
   const [progress, setProgress] = useState(loadProgress)
   const [soundEnabled, setSoundEnabled] = useState(loadSoundEnabled)
   const content = sectionContent[section]
   const closeDialog = useCallback(() => setSelectedActivity(null), [])
 
   function chooseActivity(activity: ActivityMode) {
-    if (section === 'letters' && activity === 'levels') setLetterView('levels')
+    if (activity === 'levels') setLevelView('levels')
     else setSelectedActivity(activity)
   }
 
@@ -56,12 +63,22 @@ export function SectionMenu({ section, onBack }: SectionMenuProps) {
     const next = completeLetterLevelOne(progress)
     saveProgress(next)
     setProgress(next)
-    setLetterView('celebration')
+    setLevelView('celebration')
   }
 
-  if (section === 'letters' && letterView === 'levels') return <LetterLevelOverview stars={progress.letters.stars} completed={progress.letters.completedLevels.includes(1)} onStart={() => setLetterView('game')} onBack={() => setLetterView('menu')} />
-  if (section === 'letters' && letterView === 'game') return <LetterGame soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={finishRound} onBack={() => { stopSpeech(); setLetterView('levels') }} />
-  if (section === 'letters' && letterView === 'celebration') return <CelebrationScreen stars={progress.letters.stars} onReplay={() => setLetterView('game')} onBack={() => setLetterView('levels')} />
+  function finishNumberRound() {
+    const next = completeNumberLevelOne(progress)
+    saveProgress(next)
+    setProgress(next)
+    setLevelView('celebration')
+  }
+
+  if (section === 'letters' && levelView === 'levels') return <LetterLevelOverview stars={progress.letters.stars} completed={progress.letters.completedLevels.includes(1)} onStart={() => setLevelView('game')} onBack={() => setLevelView('menu')} />
+  if (section === 'letters' && levelView === 'game') return <LetterGame soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={finishRound} onBack={() => { stopSpeech(); setLevelView('levels') }} />
+  if (section === 'letters' && levelView === 'celebration') return <CelebrationScreen stars={progress.letters.stars} onReplay={() => setLevelView('game')} onBack={() => setLevelView('levels')} />
+  if (section === 'numbers' && levelView === 'levels') return <NumberLevelOverview stars={progress.numbers.stars} completed={progress.numbers.completedLevels.includes(1)} onStart={() => setLevelView('game')} onBack={() => setLevelView('menu')} />
+  if (section === 'numbers' && levelView === 'game') return <NumberGame soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={finishNumberRound} onBack={() => { stopSpeech(); setLevelView('levels') }} />
+  if (section === 'numbers' && levelView === 'celebration') return <CelebrationScreen stars={progress.numbers.stars} title="Flott telt!" backLabel="Tilbake til tallnivåer" theme="numbers" onReplay={() => setLevelView('game')} onBack={() => setLevelView('levels')} />
 
   return (
     <main className={`screen section-screen section-screen--${section}`}>

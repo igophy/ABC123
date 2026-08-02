@@ -4,6 +4,7 @@ interface SectionProgress {
   unlockedLevel: number
   completedLevels: number[]
   stars: number
+  [key: string]: unknown
 }
 export interface ProgressV1 {
   version: 1
@@ -11,8 +12,10 @@ export interface ProgressV1 {
   numbers: SectionProgress
   settings: {
     soundEnabled: boolean
+    [key: string]: unknown
   }
   updatedAt: string
+  [key: string]: unknown
 }
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
@@ -37,6 +40,36 @@ export function createDefaultProgress(): ProgressV1 {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function positiveInteger(value: unknown, fallback: number): number {
+  return Number.isInteger(value) && Number(value) > 0 ? Number(value) : fallback
+}
+
+function nonNegativeInteger(value: unknown, fallback: number): number {
+  return Number.isInteger(value) && Number(value) >= 0 ? Number(value) : fallback
+}
+
+function normalizeCompletedLevels(value: unknown, fallback: number[]): number[] {
+  if (!Array.isArray(value)) return fallback
+  return Array.from(new Set(value.filter(
+    (level): level is number => Number.isInteger(level) && Number(level) > 0,
+  )))
+}
+
+function normalizeSection(value: unknown, fallback: SectionProgress): SectionProgress {
+  const saved = isRecord(value) ? value : {}
+  return {
+    ...fallback,
+    ...saved,
+    unlockedLevel: positiveInteger(saved.unlockedLevel, fallback.unlockedLevel),
+    completedLevels: normalizeCompletedLevels(saved.completedLevels, fallback.completedLevels),
+    stars: nonNegativeInteger(saved.stars, fallback.stars),
+  }
+}
+
 export function loadProgress(storage: StorageLike = window.localStorage): ProgressV1 {
   try {
     const savedProgress = storage.getItem(PROGRESS_STORAGE_KEY)
@@ -45,34 +78,53 @@ export function loadProgress(storage: StorageLike = window.localStorage): Progre
       return createDefaultProgress()
     }
 
-    const parsedProgress = JSON.parse(savedProgress) as Partial<ProgressV1>
+    const parsedProgress = JSON.parse(savedProgress) as unknown
 
-    if (parsedProgress.version !== 1) {
+    if (!isRecord(parsedProgress) || parsedProgress.version !== 1) {
       return createDefaultProgress()
     }
 
     const defaults = createDefaultProgress()
+    const savedSettings = isRecord(parsedProgress.settings) ? parsedProgress.settings : {}
     return {
       ...defaults,
       ...parsedProgress,
-      letters: { ...defaults.letters, ...parsedProgress.letters },
-      numbers: { ...defaults.numbers, ...parsedProgress.numbers },
-      settings: { ...defaults.settings, ...parsedProgress.settings },
+      version: 1,
+      letters: normalizeSection(parsedProgress.letters, defaults.letters),
+      numbers: normalizeSection(parsedProgress.numbers, defaults.numbers),
+      settings: {
+        ...defaults.settings,
+        ...savedSettings,
+        soundEnabled: typeof savedSettings.soundEnabled === 'boolean'
+          ? savedSettings.soundEnabled
+          : defaults.settings.soundEnabled,
+      },
+      updatedAt: typeof parsedProgress.updatedAt === 'string'
+        ? parsedProgress.updatedAt
+        : defaults.updatedAt,
     }
   } catch {
     return createDefaultProgress()
   }
 }
 
-export function completeLetterLevelOne(progress: ProgressV1): ProgressV1 {
+function completeLevelOne(progress: ProgressV1, section: 'letters' | 'numbers'): ProgressV1 {
   return {
     ...progress,
-    letters: {
-      ...progress.letters,
-      completedLevels: Array.from(new Set([...progress.letters.completedLevels, 1])),
-      stars: progress.letters.stars + 1,
+    [section]: {
+      ...progress[section],
+      completedLevels: Array.from(new Set([...progress[section].completedLevels, 1])),
+      stars: progress[section].stars + 1,
     },
   }
+}
+
+export function completeLetterLevelOne(progress: ProgressV1): ProgressV1 {
+  return completeLevelOne(progress, 'letters')
+}
+
+export function completeNumberLevelOne(progress: ProgressV1): ProgressV1 {
+  return completeLevelOne(progress, 'numbers')
 }
 
 export function saveProgress(

@@ -11,6 +11,10 @@ function memoryStorage(value: string | null = null) {
 }
 
 describe('sound setting', () => {
+  it('uses one shared settings key for all activities', () => {
+    expect(SETTINGS_STORAGE_KEY).toBe('abc123-settings-v1')
+  })
+
   it('is enabled by default and survives storage', () => {
     const storage = memoryStorage()
     expect(loadSoundEnabled(storage)).toBe(true)
