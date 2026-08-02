@@ -61,11 +61,21 @@ function normalizeCompletedLevels(value: unknown, fallback: number[]): number[] 
 
 function normalizeSection(value: unknown, fallback: SectionProgress): SectionProgress {
   const saved = isRecord(value) ? value : {}
+  const completedLevels = normalizeCompletedLevels(
+    saved.completedLevels,
+    fallback.completedLevels,
+  )
+  let nextIncompleteLevel = 1
+  while (completedLevels.includes(nextIncompleteLevel)) nextIncompleteLevel += 1
+
   return {
     ...fallback,
     ...saved,
-    unlockedLevel: positiveInteger(saved.unlockedLevel, fallback.unlockedLevel),
-    completedLevels: normalizeCompletedLevels(saved.completedLevels, fallback.completedLevels),
+    unlockedLevel: Math.max(
+      positiveInteger(saved.unlockedLevel, fallback.unlockedLevel),
+      nextIncompleteLevel,
+    ),
+    completedLevels,
     stars: nonNegativeInteger(saved.stars, fallback.stars),
   }
 }
@@ -108,23 +118,37 @@ export function loadProgress(storage: StorageLike = window.localStorage): Progre
   }
 }
 
-function completeLevelOne(progress: ProgressV1, section: 'letters' | 'numbers'): ProgressV1 {
+export function completeLevel(
+  progress: ProgressV1,
+  section: 'letters' | 'numbers',
+  level: number,
+  totalLevels: number,
+): ProgressV1 {
+  const completedLevels = Array.from(new Set([
+    ...progress[section].completedLevels,
+    level,
+  ])).sort((a, b) => a - b)
+
   return {
     ...progress,
     [section]: {
       ...progress[section],
-      completedLevels: Array.from(new Set([...progress[section].completedLevels, 1])),
+      completedLevels,
+      unlockedLevel: Math.max(
+        progress[section].unlockedLevel,
+        Math.min(level + 1, totalLevels),
+      ),
       stars: progress[section].stars + 1,
     },
   }
 }
 
 export function completeLetterLevelOne(progress: ProgressV1): ProgressV1 {
-  return completeLevelOne(progress, 'letters')
+  return completeLevel(progress, 'letters', 1, 1)
 }
 
 export function completeNumberLevelOne(progress: ProgressV1): ProgressV1 {
-  return completeLevelOne(progress, 'numbers')
+  return completeLevel(progress, 'numbers', 1, 1)
 }
 
 export function saveProgress(

@@ -13,6 +13,7 @@ import { NumberIllustration } from './NumberIllustration'
 import { SoundButton } from './SoundButton'
 
 interface NumberGameProps {
+  level: number
   soundEnabled: boolean
   onToggleSound: () => void
   onComplete: () => void
@@ -36,12 +37,13 @@ function capitalize(value: string): string {
 }
 
 export function NumberGame({
+  level,
   soundEnabled,
   onToggleSound,
   onComplete,
   onBack,
 }: NumberGameProps) {
-  const tasks = useMemo(() => createNumberRound(), [])
+  const tasks = useMemo(() => createNumberRound(level), [level])
   const [index, setIndex] = useState(0)
   const [feedback, setFeedback] = useState<'idle' | 'wrong' | 'correct'>('idle')
   const [countedItems, setCountedItems] = useState<number[]>([])
@@ -106,7 +108,7 @@ export function NumberGame({
         <SoundButton enabled={soundEnabled} onToggle={onToggleSound} />
       </div>
       <div className="progress-row">
-        <strong>Oppgave {index + 1} av 5</strong>
+        <strong>Nivå {level} · Oppgave {index + 1} av 5</strong>
         <div className="progress-dots" aria-hidden="true">
           {tasks.map((item, dot) => <i key={item.id} className={dot <= index ? 'active' : ''} />)}
         </div>
