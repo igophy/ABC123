@@ -815,3 +815,223 @@ button:focus-visible {
   .completed-badge { margin-left: 0; }
   .progress-row { align-items: flex-start; gap: .5rem; flex-direction: column; }
 }
+
+/* Første tallnivå */
+.number-level-screen .level-number {
+  background: linear-gradient(135deg, #22cddd, #038fbc);
+}
+
+.number-level-screen .primary-button,
+.celebration-screen--numbers .primary-button {
+  background: linear-gradient(135deg, #10bfd3, #008ebf);
+}
+
+.number-game-screen .progress-dots i.active {
+  background: #079ebd;
+}
+
+.number-game-screen .listen-button {
+  background: #e8fbfd;
+}
+
+.number-prompt {
+  color: #078fae;
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 950;
+  line-height: .9;
+}
+
+.counting-stage {
+  display: grid;
+  gap: .8rem;
+  margin: .2rem 0 1.1rem;
+  padding: clamp(.75rem, 2vw, 1rem);
+  border: 3px solid #d9f1f4;
+  border-radius: 1.5rem;
+  background: #f6fdfe;
+}
+
+.counting-object-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(3rem, 4.8rem));
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.3rem, 1.5vw, .65rem);
+  min-width: 0;
+}
+
+.counting-object-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: .25rem;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.counting-object-button:hover {
+  border-color: #52bdca;
+  transform: translateY(-2px);
+}
+
+.counting-object-button[aria-pressed="true"] {
+  border-color: #2d9e68;
+  background: #e1f8e8;
+  transform: scale(.92);
+}
+
+.counted-mark {
+  position: absolute;
+  right: -.15rem;
+  top: -.3rem;
+  display: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #2d9e68;
+  box-shadow: 0 3px 8px rgba(23, 52, 84, .2);
+}
+
+.counted-mark::after {
+  content: '';
+  position: absolute;
+  left: .36rem;
+  top: .18rem;
+  width: .35rem;
+  height: .65rem;
+  border: solid #fff;
+  border-width: 0 .18rem .18rem 0;
+  transform: rotate(45deg);
+}
+
+.counting-object-button[aria-pressed="true"] .counted-mark {
+  display: block;
+}
+
+.counting-illustration {
+  display: block;
+  width: 100%;
+  max-width: 4.5rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.counting-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+
+.counting-actions > span {
+  min-width: 5rem;
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.counting-actions button {
+  min-height: 3rem;
+  padding: .55rem 1rem;
+  border: 2px solid rgba(23, 52, 84, .14);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.number-answer-grid,
+.group-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.5rem, 2vw, 1rem);
+}
+
+.number-answer-grid button,
+.group-answer-grid button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 5.5rem;
+  padding: .5rem;
+  border: 3px solid #dce8ed;
+  border-radius: 1.4rem;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.number-answer-grid button {
+  color: #078fae;
+  font-size: clamp(2.8rem, 9vw, 4.5rem);
+  font-weight: 950;
+  line-height: 1;
+}
+
+.number-answer-grid button:hover,
+.group-answer-grid button:hover {
+  border-color: #079ebd;
+  transform: translateY(-2px);
+}
+
+.number-answer-grid button.correct,
+.group-answer-grid button.correct {
+  border-color: #3ea858;
+  background: #e3f9e8;
+}
+
+.number-answer-grid button:disabled,
+.group-answer-grid button:disabled,
+.counting-object-button:disabled {
+  cursor: default;
+}
+
+.group-answer-grid button {
+  min-height: 10rem;
+}
+
+.counting-object-grid--small {
+  grid-template-columns: repeat(3, minmax(1.75rem, 2.7rem));
+  gap: .25rem;
+  width: 100%;
+}
+
+.counting-object-grid--small .counting-illustration {
+  max-width: 2.7rem;
+}
+
+@media (max-width: 520px) {
+  .number-game-screen .task-card {
+    padding-left: .75rem;
+    padding-right: .75rem;
+  }
+
+  .counting-object-grid {
+    gap: .3rem;
+  }
+
+  .group-answer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .group-answer-grid button {
+    min-height: 5.8rem;
+  }
+
+  .counting-object-grid--small {
+    grid-template-columns: repeat(5, minmax(2.2rem, 3.1rem));
+  }
+
+  .counting-object-grid--small .counting-illustration {
+    max-width: 3.1rem;
+  }
+}
